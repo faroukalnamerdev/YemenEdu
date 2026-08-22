@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Little Learners Hub - منصة تعليمية تفاعلية للصفوف الابتدائية">
+    <meta name="theme-color" content="#4A90E2">
+    <title>Little Learners Hub - منصة التعلم التفاعلي</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts - Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4A90E2',
+                        secondary: '#F5A623',
+                        success: '#7ED321',
+                        accent: '#E74C3C',
+                        purple: '#9B59B6',
+                        dark: '#2C3E50',
+                    },
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 2s infinite',
+                        'pulse-slow': 'pulse 3s infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .learning-path {
+            position: relative;
+        }
+
+        .learning-path::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: linear-gradient(to right, #7ED321, #F5A623, #E74C3C);
+            transform: translateY(-50%);
+            z-index: 0;
+            border-radius: 4px;
+        }
+
+        .level-node {
+            position: relative;
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+
+        .level-node:hover {
+            transform: scale(1.1);
+        }
+
+        .level-node.completed {
+            background: #7ED321;
+            border: 4px solid #5DA818;
+        }
+
+        .level-node.current {
+            background: #4A90E2;
+            border: 4px solid #2C5F8D;
+            animation: pulse 2s infinite;
+        }
+
+        .level-node.locked {
+            background: #BDC3C7;
+            border: 4px solid #95A5A6;
+            opacity: 0.6;
+        }
+
+        .badge-card {
+            transition: all 0.3s ease;
+        }
+
+        .badge-card:hover {
+            transform: translateY(-5px) rotate(5deg);
+        }
+
+        .quiz-option {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .quiz-option:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .quiz-option.selected {
+            border-color: #4A90E2;
+            background: #EBF5FF;
+        }
+
+        .quiz-option.correct {
+            border-color: #7ED321;
+            background: #F0FFF4;
+        }
+
+        .quiz-option.wrong {
+            border-color: #E74C3C;
+            background: #FFF5F5;
+        }
+
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring circle {
+            transition: stroke-dashoffset 0.5s ease;
+        }
+
+        /* Low bandwidth optimizations */
+        .lazy-load {
+            background: #f0f0f0;
+            min-height: 200px;
+        }
+
+        @media (max-width: 768px) {
+            .learning-path::before {
+                display: none;
+            }
+        }
+
+        /* Confetti animation */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #f00;
+            animation: confetti-fall 3s linear forwards;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Notification toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateX(-50%) translateY(-100%);
+            }
+
+            to {
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="font-sans">
+
+    <!-- ==================== NAVIGATION ==================== -->
+    <nav id="mainNav" class="hidden fixed top-0 left-0 right-0 z-50 glass-card shadow-lg">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-3">
+                <div class="flex items-center gap-3 cursor-pointer" onclick="showPage('dashboard')">
+                    <div
+                        class="w-10 h-10 bg-gradient-to-br from-primary to-purple rounded-full flex items-center justify-center">
+                        <i class="fas fa-graduation-cap text-white text-xl"></i>
+                    </div>
+                    <span class="text-xl font-bold text-dark">Little Learners Hub</span>
+                </div>
+
+                <div class="hidden md:flex items-center gap-6">
+                    <button onclick="showPage('dashboard')" class="text-dark hover:text-primary font-medium transition">
+                        <i class="fas fa-home ml-1"></i> الرئيسية
+                    </button>
+                    <button onclick="showPage('lessons')" class="text-dark hover:text-primary font-medium transition">
+                        <i class="fas fa-book ml-1"></i> الدروس
+                    </button>
+                    <button onclick="showPage('achievements')"
+                        class="text-dark hover:text-primary font-medium transition">
+                        <i class="fas fa-trophy ml-1"></i> إنجازاتي
+                    </button>
+                    <button onclick="showPage('parent')" class="text-dark hover:text-primary font-medium transition">
+                        <i class="fas fa-user-tie ml-1"></i> ولي الأمر
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2 bg-yellow-100 px-3 py-1 rounded-full">
+                        <i class="fas fa-star text-yellow-500"></i>
+                        <span id="navPoints" class="font-bold text-yellow-700">0</span>
+                    </div>
+                    <div class="w-10 h-10 bg-gradient-to-br from-secondary to-accent rounded-full flex items-center justify-center cursor-pointer"
+                        onclick="showPage('profile')">
+                        <i class="fas fa-user text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ==================== PAGE 1: LANDING PAGE ==================== -->
+    <div id="page-landing" class="page active min-h-screen">
+        <!-- Hero Section -->
+        <div class="min-h-screen flex items-center justify-center px-4 py-12">
+            <div class="container mx-auto">
+                <div class="glass-card rounded-3xl shadow-2xl p-8 md:p-12 max-w-5xl mx-auto">
+                    <div class="grid md:grid-cols-2 gap-8 items-center">
+                        <div class="text-center md:text-right">
+                            <div
+                                class="inline-block bg-gradient-to-r from-primary to-purple text-white px-4 py-2 rounded-full text-sm font-bold mb-4">
+                                🎓 منصة تعليمية تفاعلية
+                            </div>
+                            <h1 class="text-4xl md:text-6xl font-bold text-dark mb-6 leading-tight">
+                                تعلم بمتعة <br>
+                                <span
+                                    class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-purple">وإبداع!</span>
+                            </h1>
+                            <p class="text-lg text-gray-600 mb-8 leading-relaxed">
+                                منصة Little Learners Hub توفر محتوى تعليمي عالي الجودة للصفوف من الأول إلى السادس
+                                الابتدائي،
+                                مع نظام تلعيب محفز وتقييم تكيفي ذكي.
+                            </p>
+                            <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                                <button onclick="showPage('login')"
+                                    class="bg-gradient-to-r from-primary to-purple text-white px-8 py-4 rounded-full font-bold text-lg hover:shadow-xl transition transform hover:scale-105">
+                                    <i class="fas fa-rocket ml-2"></i>
+                                    ابدأ التعلم الآن
+                                </button>
+                                <button onclick="showPage('about')"
+                                    class="bg-white border-2 border-primary text-primary px-8 py-4 rounded-full font-bold text-lg hover:bg-primary hover:text-white transition">
+                                    <i class="fas fa-info-circle ml-2"></i>
+                                    تعرف علينا
+                                </button>
+                            </div>
+
+                            <!-- Stats -->
+                            <div class="grid grid-cols-3 gap-4 mt-8 pt-8 border-t border-gray-200">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-primary">+10,000</div>
+                                    <div class="text-sm text-gray-600">طالب وطالبة</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-secondary">+500</div>
+                                    <div class="text-sm text-gray-600">درس تفاعلي</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-success">98%</div>
+                                    <div class="text-sm text-gray-600">نسبة الرضا</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="hidden md:block">
+                            <div class="relative">
+                                <div
+                                    class="absolute inset-0 bg-gradient-to-r from-primary to-purple rounded-3xl transform rotate-6 opacity-20">
+                                </div>
+                                <div class="relative bg-gradient-to-br from-blue-100 to-purple-100 rounded-3xl p-8">
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div class="bg-white rounded-2xl p-4 shadow-lg animate-float">
+                                            <div class="text-4xl mb-2">📚</div>
+                                            <div class="font-bold text-dark">دروس تفاعلية</div>
+                                        </div>
+                                        <div class="bg-white rounded-2xl p-4 shadow-lg animate-float"
+                                            style="animation-delay: 0.5s">
+                                            <div class="text-4xl mb-2">🎮</div>
+                                            <div class="font-bold text-dark">تعلم باللعب</div>
+                                        </div>
+                                        <div class="bg-white rounded-2xl p-4 shadow-lg animate-float"
+                                            style="animation-delay: 1s">
+                                            <div class="text-4xl mb-2">🏆</div>
+                                            <div class="font-bold text-dark">شارات وجوائز</div>
+                                        </div>
+                                        <div class="bg-white rounded-2xl p-4 shadow-lg animate-float"
+                                            style="animation-delay: 1.5s">
+                                            <div class="text-4xl mb-2"></div>
+                                            <div class="font-bold text-dark">تقارير ذكية</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PAGE 2: LOGIN ==================== -->
+    <div id="page-login" class="page min-h-screen flex items-center justify-center px-4 py-12">
+        <div class="glass-card rounded-3xl shadow-2xl p-8 md:p-12 max-w-md w-full">
+            <div class="text-center mb-8">
+                <div
+                    class="w-20 h-20 bg-gradient-to-br from-primary to-purple rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-user-graduate text-white text-3xl"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-dark mb-2">مرحباً بك!</h2>
+                <p class="text-gray-600">سجل دخولك لبدء رحلة التعلم</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-dark font-bold mb-2">اسم الطالب</label>
+                    <input type="text" id="studentName"
+                        class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-primary focus:outline-none transition"
+                        placeholder="أدخل اسمك" required>
+                </div>
+
+                <div>
+                    <label class="block text-dark font-bold mb-2">الصف الدراسي</label>
+                    <select id="studentGrade"
+                        class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-primary focus:outline-none transition"
+                        required>
+                        <option value="">اختر الصف</option>
+                        <option value="1">الصف الأول الابتدائي</option>
+                        <option value="2">الصف الثاني الابتدائي</option>
+                        <option value="3">الصف الثالث الابتدائي</option>
+                        <option value="4">الصف الرابع الابتدائي</option>
+                        <option value="5">الصف الخامس الابتدائي</option>
+                        <option value="6">الصف السادس الابتدائي</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-dark font-bold mb-2">اختر أفاتارك</label>
+                    <div class="grid grid-cols-4 gap-3">
+                        <button type="button" onclick="selectAvatar('🦁')"
+                            class="avatar-btn text-4xl p-3 rounded-xl border-2 border-gray-200 hover:border-primary transition">🦁</button>
+                        <button type="button" onclick="selectAvatar('🦊')"
+                            class="avatar-btn text-4xl p-3 rounded-xl border-2 border-gray-200 hover:border-primary transition">🦊</button>
+                        <button type="button" onclick="selectAvatar('🐼')"
+                            class="avatar-btn text-4xl p-3 rounded-xl border-2 border-gray-200 hover:border-primary transition">🐼</button>
+                        <button type="button" onclick="selectAvatar('🐨')"
+                            class="avatar-btn text-4xl p-3 rounded-xl border-2 border-gray-200 hover:border-primary transition"></button>
+                    </div>
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-gradient-to-r from-primary to-purple text-white py-4 rounded-xl font-bold text-lg hover:shadow-xl transition transform hover:scale-105">
+                    <i class="fas fa-sign-in-alt ml-2"></i>
+                    دخول
+                </button>
+            </form>
+
+            <div class="mt-6 text-center">
+                <button onclick="showPage('parent-login')" class="text-primary hover:underline font-medium">
+                    <i class="fas fa-user-tie ml-1"></i>
+                    دخول ولي الأمر / المعلم
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PAGE 3: STUDENT DASHBOARD ==================== -->
+    <div id="page-dashboard" class="page min-h-screen pt-20 pb-8 px-4">
+        <div class="container mx-auto max-w-6xl">
+            <!-- Welcome Card -->
+            <div class="glass-card rounded-3xl shadow-xl p-6 mb-6">
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                    <div class="flex items-center gap-4">
+                        <div id="dashboardAvatar"
+                            class="w-16 h-16 bg-gradient-to-br from-secondary to-accent rounded-full flex items-center justify-center text-3xl">
+                            🦁
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-bold text-dark">مرحباً، <span id="dashboardName">أحمد</span>! 👋
+                            </h2>
+                            <p class="text-gray-600">الصف <span id="dashboardGrade">الثالث</span> الابتدائي</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="bg-yellow-100 px-4 py-2 rounded-full flex items-center gap-2">
+                            <i class="fas fa-star text-yellow-500 text-xl"></i>
+                            <span id="totalPoints" class="font-bold text-yellow-700 text-lg">150</span>
+                        </div>
+                        <div class="bg-orange-100 px-4 py-2 rounded-full flex items-center gap-2">
+                            <i class="fas fa-trophy text-orange-500 text-xl"></i>
+                            <span id="totalBadges" class="font-bold text-orange-700 text-lg">5</span>
+                        </div>
+                        <div class="bg-green-100 px-4 py-2 rounded-full flex items-center gap-2">
+                            <i class="fas fa-fire text-red-500 text-xl"></i>
+                            <span class="font-bold text-red-700 text-lg">7 أيام</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Learning Path Map -->
+            <div class="glass-card rounded-3xl shadow-xl p-6 mb-6">
+                <h3 class="text-2xl font-bold text-center mb-8 text-dark">
+                    <i class="fas fa-map-marked-alt text-primary ml-2"></i>
+                    خريطة المغامرات - المستوى 3
+                </h3>
+
+                <div class="learning-path flex justify-between items-center py-8 px-4 overflow-x-auto">
+                    <!-- Level 1 - Completed -->
+                    <div class="level-node completed w-20 h-20 md:w-24 md:h-24 rounded-full flex items-center justify-center cursor-pointer"
+                        onclick="showLevelDetails(1)">
+                        <i class="fas fa-check text-white text-3xl"></i>
+                    </div>
+
+                    <!-- Level 2 - Completed -->
+                    <div class="level-node completed w-20 h-20 md:w-24 md:h-24 rounded-full flex items-center justify-center cursor-pointer"
+                        onclick="showLevelDetails(2)">
+                        <i class="fas fa-check text-white text-3xl"></i>
+                    </div>
+
+                    <!-- Level 3 - Current -->
+                    <div class="level-node current w-20 h-20 md:w-24 md:h-24 rounded-full flex items-center justify-center cursor-pointer"
+                        onclick="showLevelDetails(3)">
+                        <i class="fas fa-play text-white text-3xl"></i>
+                    </div>
+
+                    <!-- Level 4 - Locked -->
+                    <div
+                        class="level-node locked w-20 h-20 md:w-24 md:h-24 rounded-full flex items-center justify-center">
+                        <i class="fas fa-lock text-white text-3xl"></i>
+                    </div>
+
+                    <!-- Level 5 - Locked -->
+                    <div
+                        class="level-node locked w-20 h-20 md:w-24 md:h-24 rounded-full flex items-center justify-center">
+                        <i class="fas fa-lock text-white text-3xl"></i>
+                    </div>
+                </div>
+
+                <div class="flex justify-between text-center mt-4">
+                    <div class="flex-1">
+                        <div class="text-sm font-bold text-success">مكتمل</div>
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-sm font-bold text-success">مكتمل</div>
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-sm font-bold text-primary">ابدأ الآن!</div>
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-sm font-bold text-gray-500">مغلق</div>
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-sm font-bold text-gray-500">مغلق</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="grid md:grid-cols-3 gap-6 mb-6">
+                <button onclick="showPage('lessons')"
+                    class="glass-card rounded-2xl shadow-lg p-6 hover:shadow-xl transition transform hover:scale-105 text-center">
+                    <div
+                        class="w-16 h-16 bg-gradient-to-br from-primary to-blue-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-play-circle text-white text-3xl"></i>
+                    </div>
+                    <h4 class="text-xl font-bold text-dark mb-2">مشاهدة الدروس</h4>
+                    <p class="text-gray-600 text-sm">12 درس متاح</p>
+                </button>
+
+                <button onclick="showPage('quiz')"
+                    class="glass-card rounded-2xl shadow-lg p-6 hover:shadow-xl transition transform hover:scale-105 text-center">
+                    <div
+                        class="w-16 h-16 bg-gradient-to-br from-secondary to-orange-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-pencil-alt text-white text-3xl"></i>
+                    </div>
+                    <h4 class="text-xl font-bold text-dark mb-2">الاختبارات</h4>
+                    <p class="text-gray-600 text-sm">3 اختبارات جاهزة</p>
+                </button>
+
+                <button onclick="showPage('achievements')"
+                    class="glass-card rounded-2xl shadow-lg p-6 hover:shadow-xl transition transform hover:scale-105 text-center">
+                    <div
+                        class="w-16 h-16 bg-gradient-to-br from-success to-green-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-trophy text-white text-3xl"></i>
+                    </div>
+                    <h4 class="text-xl font-bold text-dark mb-2">إنجازاتي</h4>
+                    <p class="text-gray-600 text-sm">5 شارات مكتسبة</p>
+                </button>
+            </div>
+
+            <!-- Subjects Grid -->
+            <div class="glass-card rounded-3xl shadow-xl p-6">
+                <h3 class="text-2xl font-bold text-dark mb-6">
+                    <i class="fas fa-book-open text-primary ml-2"></i>
+                    المواد الدراسية
+                </h3>
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                    <button onclick="openSubject('arabic')"
+                        class="bg-gradient-to-br from-blue-100 to-blue-200 rounded-2xl p-4 hover:shadow-lg transition text-center">
+                        <div class="text-4xl mb-2">📖</div>
+                        <div class="font-bold text-dark text-sm">اللغة العربية</div>
+                    </button>
+                    <button onclick="openSubject('math')"
+                        class="bg-gradient-to-br from-red-100 to-red-200 rounded-2xl p-4 hover:shadow-lg transition text-center">
+                        <div class="text-4xl mb-2">🔢</div>
+                        <div class="font-bold text-dark text-sm">الرياضيات</div>
+                    </button>
+                    <button onclick="openSubject('science')"
+                        class="bg-gradient-to-br from-green-100 to-green-200 rounded-2xl p-4 hover:shadow-lg transition text-center">
+                        <div class="text-4xl mb-2">🔬</div>
+                        <div class="font-bold text-dark text-sm">العلوم</div>
+                    </button>
+                    <button onclick="openSubject('islamic')"
+                        class="bg-gradient-to-br from-purple-100 to-purple-200 rounded-2xl p-4 hover:shadow-lg transition text-center">
+                        <div class="text-4xl mb-2">🕌</div>
+                        <div class="font-bold text-dark text-sm">التربية الإسلامية</div>
+                    </button>
+                    <button onclick="openSubject('social')"
+                        class="bg-gradient-to-br from-yellow-100 to-yellow-200 rounded-2xl p-4 hover:shadow-lg transition text-center">
+                        <div class="text-4xl mb-2">🌍</div>
+                        <div class="font-bold text-dark text-sm">الاجتماعيات</div>
+                    </button>
+                    <button onclick="openSubject('english')"
+                        class="bg-gradient-to-br from-pink-100 to-pink-200 rounded-2xl p-4 hover:shadow-lg transition text-center">
+                        <div class="text-4xl mb-2"></div>
+                        <div class="font-bold text-dark text-sm">اللغة الإنجليزية</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PAGE 4: LESSONS ==================== -->
+    <div id="page-lessons" class="page min-h-screen pt-20 pb-8 px-4">
+        <div class="container mx-auto max-w-6xl">
+            <div class="glass-card rounded-3xl shadow-xl p-6 mb-6">
+                <button onclick="showPage('dashboard')" class="text-primary hover:underline mb-4 inline-block">
+                    <i class="fas fa-arrow-right ml-1"></i> العودة للرئيسية
+                </button>
+                <h2 class="text-3xl font-bold text-dark mb-2">
+                    <i class="fas fa-book-open text-primary ml-2"></i>
+                    الدروس التعليمية
+                </h2>
+                <p class="text-gray-600">اختر المادة والدرس لبدء التعلم</p>
+            </div>
+
+            <!-- Subject Filter -->
+            <div class="flex flex-wrap gap-3 mb-6">
+                <button onclick="filterLessons('all')"
+                    class="lesson-filter active bg-primary text-white px-6 py-2 rounded-full font-bold transition">الكل</button>
+                <button onclick="filterLessons('arabic')"
+                    class="lesson-filter bg-white text-dark px-6 py-2 rounded-full font-bold transition hover:bg-primary hover:text-white">العربية</button>
+                <button onclick="filterLessons('math')"
+                    class="lesson-filter bg-white text-dark px-6 py-2 rounded-full font-bold transition hover:bg-primary hover:text-white">الرياضيات</button>
+                <button onclick="filterLessons('science')"
+                    class="lesson-filter bg-white text-dark px-6 py-2 rounded-full font-bold transition hover:bg-primary hover:text-white">العلوم</button>
+            </div>
+
+            <!-- Lessons Grid -->
+            <div id="lessonsGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Lesson Card 1 -->
+                <div class="lesson-card glass-card rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition"
+                    data-subject="arabic">
+                    <div class="bg-gradient-to-r from-blue-400 to-blue-600 p-6">
+                        <div class="text-5xl mb-2">📖</div>
+                        <div class="text-white font-bold">اللغة العربية</div>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="text-xl font-bold text-dark mb-2">حروف المد</h4>
+                        <p class="text-gray-600 text-sm mb-4">تعلم حروف المد الثلاثة: الألف، الواو، الياء</p>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-2 text-sm text-gray-500">
+                                <i class="fas fa-clock"></i>
+                                <span>15 دقيقة</span>
+                            </div>
+                            <button onclick="startLesson('arabic-1')"
+                                class="bg-primary text-white px-4 py-2 rounded-full font-bold hover:bg-blue-600 transition">
+                                ابدأ <i class="fas fa-play mr-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lesson Card 2 -->
+                <div class="lesson-card glass-card rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition"
+                    data-subject="math">
+                    <div class="bg-gradient-to-r from-red-400 to-red-600 p-6">
+                        <div class="text-5xl mb-2">🔢</div>
+                        <div class="text-white font-bold">الرياضيات</div>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="text-xl font-bold text-dark mb-2">جدول الضرب</h4>
+                        <p class="text-gray-600 text-sm mb-4">تعلم جدول الضرب من 1 إلى 10 بطريقة ممتعة</p>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-2 text-sm text-gray-500">
+                                <i class="fas fa-clock"></i>
+                                <span>20 دقيقة</span>
+                            </div>
+                            <button onclick="startLesson('math-1')"
+                                class="bg-primary text-white px-4 py-2 rounded-full font-bold hover:bg-blue-600 transition">
+                                ابدأ <i class="fas fa-play mr-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lesson Card 3 -->
+                <div class="lesson-card glass-card rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition"
+                    data-subject="science">
+                    <div class="bg-gradient-to-r from-green-400 to-green-600 p-6">
+                        <div class="text-5xl mb-2">🔬</div>
+                        <div class="text-white font-bold">العلوم</div>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="text-xl font-bold text-dark mb-2">دورة الماء في الطبيعة</h4>
+                        <p class="text-gray-600 text-sm mb-4">كيف يتحول الماء من سائل إلى بخار ثم مطر</p>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-2 text-sm text-gray-500">
+                                <i class="fas fa-clock"></i>
+                                <span>18 دقيقة</span>
+                            </div>
+                            <button onclick="startLesson('science-1')"
+                                class="bg-primary text-white px-4 py-2 rounded-full font-bold hover:bg-blue-600 transition">
+                                ابدأ <i class="fas fa-play mr-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PAGE 5: LESSON PLAYER ==================== -->
+    <div id="page-lesson-player" class="page min-h-screen pt-20 pb-8 px-4">
+        <div class="container mx-auto max-w-5xl">
+            <button onclick="showPage('lessons')" class="text-primary hover:underline mb-4 inline-block">
+                <i class="fas fa-arrow-right ml-1"></i> العودة للدروس
+            </button>
+
+            <div class="glass-card rounded-3xl shadow-xl overflow-hidden">
+                <!-- Video Player -->
+                <div class="bg-black aspect-video flex items-center justify-center relative">
+                    <div class="text-center text-white">
+                        <i class="fas fa-play-circle text-6xl mb-4 opacity-80"></i>
+                        <p class="text-xl">فيديو الدرس التعليمي</p>
+                        <p class="text-sm opacity-60 mt-2">اضغط للتشغيل</p>
+                    </div>
+                    <!-- Video Controls -->
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-4">
+                        <div class="flex items-center gap-4">
+                            <button class="text-white hover:text-primary transition">
+                                <i class="fas fa-play text-2xl"></i>
+                            </button>
+                            <div class="flex-1 h-2 bg-gray-600 rounded-full">
+                                <div class="h-full bg-primary rounded-full" style="width: 30%"></div>
+                            </div>
+                            <span class="text-white text-sm">5:30 / 15:00</span>
+                            <button class="text-white hover:text-primary transition">
+                                <i class="fas fa-volume-up text-xl"></i>
+                            </button>
+                            <button class="text-white hover:text-primary transition">
+                                <i class="fas fa-expand text-xl"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lesson Content -->
+                <div class="p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h2 class="text-2xl font-bold text-dark mb-2">حروف المد</h2>
+                            <p class="text-gray-600">اللغة العربية - الصف الثالث</p>
+                        </div>
+                        <button onclick="toggleAudio()"
+                            class="bg-primary text-white px-4 py-2 rounded-full hover:bg-blue-600 transition">
+                            <i class="fas fa-volume-up ml-1"></i> استمع
+                        </button>
+                    </div>
+
+                    <!-- Lesson Description -->
+                    <div class="bg-blue-50 rounded-2xl p-4 mb-6">
+                        <h4 class="font-bold text-dark mb-2">📝 عن هذا الدرس:</h4>
+                        <p class="text-gray-700">
+                            في هذا الدرس سنتعلم عن حروف المد الثلاثة: الألف، الواو، الياء.
+                            سنتعرف على كيفية نطقها وكتابتها الصحيحة مع أمثلة توضيحية.
+                        </p>
+                    </div>
+
+                    <!-- Interactive Elements -->
+                    <div class="grid md:grid-cols-2 gap-4 mb-6">
+                        <button onclick="downloadSummary()"
+                            class="bg-green-100 text-green-700 p-4 rounded-xl hover:bg-green-200 transition flex items-center gap-3">
+                            <i class="fas fa-download text-2xl"></i>
+                            <div class="text-right">
+                                <div class="font-bold">تحميل الملخص</div>
+                                <div class="text-sm">PDF للطباعة</div>
+                            </div>
+                        </button>
+                        <button onclick="showPage('quiz')"
+                            class="bg-orange-100 text-orange-700 p-4 rounded-xl hover:bg-orange-200 transition flex items-center gap-3">
+                            <i class="fas fa-pencil-alt text-2xl"></i>
+                            <div class="text-right">
+                                <div class="font-bold">اختبر فهمك</div>
+                                <div class="text-sm">10 أسئلة تفاعلية</div>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- Lesson Notes -->
+                    <div class="border-t pt-6">
+                        <h4 class="font-bold text-dark mb-4">📌 النقاط الرئيسية:</h4>
+                        <ul class="space-y-3">
+                            <li class="flex items-start gap-3">
+                                <i class="fas fa-check-circle text-success mt-1"></i>
+                                <span class="text-gray-700">حرف المد بالألف: مثل كَتاب، قَلَم</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="fas fa-check-circle text-success mt-1"></i>
+                                <span class="text-gray-700">حرف المد بالواو: مثل نُور، سُور</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i class="fas fa-check-circle text-success mt-1"></i>
+                                <span class="text-gray-700">حرف المد بالياء: مثل كِتاب، بِئر</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PAGE 6: QUIZ ==================== -->
+    <div id="page-quiz" class="page min-h-screen pt-20 pb-8 px-4">
+        <div class="container mx-auto max-w-3xl">
+            <div class="glass-card rounded-3xl shadow-xl p-6 mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <button onclick="showPage('lessons')" class="text-primary hover:underline">
+                        <i class="fas fa-arrow-right ml-1"></i> خروج
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-clock text-primary"></i>
+                        <span id="quizTimer" class="font-bold text-dark">10:00</span>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="mb-6">
+                    <div class="flex justify-between mb-2">
+                        <span class="text-sm text-gray-600">التقدم</span>
+                        <span id="quizProgress" class="text-sm font-bold text-primary">1 من 10</span>
+                    </div>
+                    <div class="h-3 bg-gray-200 rounded-full">
+                        <div id="quizProgressBar"
+                            class="h-full bg-gradient-to-r from-primary to-purple rounded-full transition-all"
+                            style="width: 10%"></div>
+                    </div>
+                </div>
+
+                <!-- Question -->
+                <div id="quizContent">
+                    <h3 id="questionText" class="text-2xl font-bold text-dark mb-6">
+                        ما هو حرف المد في كلمة "كِتاب"؟
+                    </h3>
+
+                    <!-- Options -->
+                    <div id="quizOptions" class="space-y-3">
+                        <div class="quiz-option bg-white border-2 border-gray-200 rounded-xl p-4 flex items-center gap-4"
+                            onclick="selectAnswer(this, 0)">
+                            <div
+                                class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center font-bold text-dark">
+                                أ</div>
+                            <span class="text-lg text-dark">الألف</span>
+                        </div>
+                        <div class="quiz-option bg-white border-2 border-gray-200 rounded-xl p-4 flex items-center gap-4"
+                            onclick="selectAnswer(this, 1)">
+                            <div
+                                class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center font-bold text-dark">
+                                ب</div>
+                            <span class="text-lg text-dark">الواو</span>
+                        </div>
+                        <div class="quiz-option bg-white border-2 border-gray-200 rounded-xl p-4 flex items-center gap-4"
+                            onclick="selectAnswer(this, 2)">
+                            <div
+                                class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center font-bold text-dark">
+                                ج</div>
+                            <span class="text-lg text-dark">الياء</span>
+                        </div>
+                        <div class="quiz-option bg-white border-2 border-gray-200 rounded-xl p-4 flex items-center gap-4"
+                            onclick="selectAnswer(this, 3)">
+                            <div
+                                class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center font-bold text-dark">
+                                د</div>
+                            <span class="text-lg text-dark">لا يوجد حرف مد</span>
+                        </div>
+                    </div>
+
+                    <!-- Feedback -->
+                    <div id="quizFeedback" class="hidden mt-6 p-4 rounded-xl"></div>
+
+                    <!-- Next Button -->
+                    <button id="nextQuestionBtn" onclick="nextQuestion()"
+                        class="hidden w-full bg-primary text-white py-4 rounded-xl font-bold text-lg hover:bg-blue-600 transition mt-6">
+                        السؤال التالي <i class="fas fa-arrow-left mr-2"></i>
+                    </button>
+                </div>
+
+                <!-- Quiz Results -->
+                <div id="quizResults" class="hidden text-center py-8">
+                    <div class="text-6xl mb-4">🎉</div>
+                    <h3 class="text-3xl font-bold text-dark mb-2">أحسنت!</h3>
+                    <p class="text-gray-600 mb-6">لقد أكملت الاختبار بنجاح</p>
+
+                    <div class="bg-gradient-to-r from-primary to-purple text-white rounded-2xl p-6 mb-6">
+                        <div class="text-5xl font-bold mb-2" id="finalScore">8/10</div>
+                        <div class="text-xl">نتيجتك</div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="bg-green-100 rounded-xl p-4">
+                            <div class="text-3xl font-bold text-success" id="correctAnswers">8</div>
+                            <div class="text-sm text-gray-600">إجابة صحيحة</div>
+                        </div>
+                        <div class="bg-red-100 rounded-xl p-4">
+                            <div class="text-3xl font-bold text-accent" id="wrongAnswers">2</div>
+                            <div class="text-sm text-gray-600">إجابة خاطئة</div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <button onclick="showPage('remedial')"
+                            class="flex-1 bg-orange-500 text-white py-3 rounded-xl font-bold hover:bg-orange-600 transition">
+                            <i class="fas fa-book-reader ml-1"></i> راجع أخطاءك
+                        </button>
+                        <button onclick="showPage('dashboard')"
+                            class="flex-1 bg-primary text-white py-3 rounded-xl font-bold hover:bg-blue-600 transition">
+                            <i class="fas fa-home ml-1"></i> الرئيسية
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PAGE 7: REMEDIAL (Smart Feedback) ==================== -->
+    <div id="page-remedial" class="page min-h-screen pt-20 pb-8 px-4">
+        <div class="container mx-auto max-w-3xl">
+            <div class="glass-card rounded-3xl shadow-xl p-6">
+                <div class="text-center mb-8">
+                    <div class="text-6xl mb-4"></div>
+                    <h2 class="text-3xl font-bold text-dark mb-2">لنتدرب معاً!</h2>
+                    <p class="text-gray-600">سنركز على الأجزاء التي تحتاج تقوية</p>
+                </div>
+
+                <!-- Weakness Areas -->
+                <div class="space-y-4 mb-8">
+                    <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-4">
+                        <div class="flex items-start gap-3">
+                            <i class="fas fa-exclamation-circle text-orange-500 text-2xl mt-1"></i>
+                            <div class="flex-1">
+                                <h4 class="font-bold text-dark mb-1">حروف المد بالياء</h4>
+                                <p class="text-gray-600 text-sm mb-3">أخطأت في 2 من 3 أسئلة</p>
+                                <button onclick="startRemedial('ya-madd')"
+                                    class="bg-orange-500 text-white px-4 py-2 rounded-full text-sm font-bold hover:bg-orange-600 transition">
+                                    <i class="fas fa-play ml-1"></i> ابدأ المراجعة
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-4">
+                        <div class="flex items-start gap-3">
+                            <i class="fas fa-exclamation-circle text-orange-500 text-2xl mt-1"></i>
+                            <div class="flex-1">
+                                <h4 class="font-bold text-dark mb-1">تمييز حروف المد</h4>
+                                <p class="text-gray-600 text-sm mb-3">أخطأت في 1 من 3 أسئلة</p>
+                                <button onclick="startRemedial('madd-distinction')"
+                                    class="bg-orange-500 text-white px-4 py-2 rounded-full text-sm font-bold hover:bg-orange-600 transition">
+                                    <i class="fas fa-play ml-1"></i> ابدأ المراجعة
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Remedial Content -->
+                <div id="remedialContent" class="hidden bg-blue-50 rounded-2xl p-6">
+                    <h4 class="font-bold text-dark mb-4">📚 شرح مبسط:</h4>
+                    <div class="bg-white rounded-xl p-4 mb-4">
+                        <p class="text-gray-700 leading-relaxed">
+                            <strong>حرف المد بالياء:</strong> يأتي حرف الياء كحرف مد عندما يكون ساكناً وما قبله مكسور.
+                            <br><br>
+                            <strong>أمثلة:</strong>
+                            <br>
+                            • كِتاب (الياء مد)
+                            <br>
+                            • بِئر (الياء مد)
+                            <br>
+                            • عَليم (الياء مد)
+                        </p>
+                    </div>
+                    <button onclick="showPage('quiz')"
+                        class="w-full bg-primary text-white py-3 rounded-xl font-bold hover:bg-blue-600 transition">
+                        <i class="fas fa-redo ml-1"></i> أعد الاختبار
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PAGE 8: ACHIEVEMENTS ==================== -->
+    <div id="page-achievements" class="page min-h-screen pt-20 pb-8 px-4">
+        <div class="container mx-auto max-w-5xl">
+            <button onclick="showPage('dashboard')" class="text-primary hover:underline mb-4 inline-block">
+                <i class="fas fa-arrow-right ml-1"></i> العودة للرئيسية
+            </button>
+
+            <div class="glass-card rounded-3xl shadow-xl p-6 mb-6">
+                <h2 class="text-3xl font-bold text-dark mb-2">
+                    <i class="fas fa-trophy text-secondary ml-2"></i>
+                    إنجازاتي وشاراتي
+                </h2>
+                <p class="text-gray-600">تتبع تقدمك ومكافآت</p>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="grid md:grid-cols-4 gap-4 mb-6">
+                <div class="glass-card rounded-2xl shadow-lg p-6 text-center">
+                    <div class="text-4xl mb-2">⭐</div>
+                    <div class="text-3xl font-bold text-primary" id="statPoints">150</div>
+                    <div class="text-gray-600">نقطة</div>
+                </div>
+                <div class="glass-card rounded-2xl shadow-lg p-6 text-center">
+                    <div class="text-4xl mb-2">🏅</div>
+                    <div class="text-3xl font-bold text-secondary" id="statBadges">5</div>
+                    <div class="text-gray-600">شارة</div>
+                </div>
+                <div class="glass-card rounded-2xl shadow-lg p-6 text-center">
+                    <div class="text-4xl mb-2">📚</div>
+                    <div class="text-3xl font-bold text-success" id="statLessons">12</div>
+                    <div class="text-gray-600">درس مكتمل</div>
+                </div>
+                <div class="glass-card rounded-2xl shadow-lg p-6 text-center">
+                    <div class="text-4xl mb-2">🔥</div>
+                    <div class="text-3xl font-bold text-accent">7</div>
+                    <div class="text-gray-600">يوم متتالي</div>
+                </div>
+            </div>
+
+            <!-- Badges Grid -->
+            <div class="glass-card rounded-3xl shadow-xl p-6">
+                <h3 class="text-2xl font-bold text-dark mb-6">الشارات المكتسبة</h3>
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <div
+                        class="badge-card bg-gradient-to-br from-yellow-100 to-yellow-200 rounded-2xl p-4 text-center border-2 border-yellow-300">
+                        <div class="text-5xl mb-2">🌟</div>
+                        <div class="font-bold text-dark text-sm">النجم الصاعد</div>
+                        <div class="text-xs text-gray-600 mt-1">أكمل 5 دروس</div>
+                    </div>
+                    <div
+                        class="badge-card bg-gradient-to-br from-blue-100 to-blue-200 rounded-2xl p-4 text-center border-2 border-blue-300">
+                        <div class="text-5xl mb-2">📖</div>
+                        <div class="font-bold text-dark text-sm">قارئ نهم</div>
+                        <div class="text-xs text-gray-600 mt-1">اقرأ 10 قصص</div>
+                    </div>
+                    <div
+                        class="badge-card bg-gradient-to-br from-green-100 to-green-200 rounded-2xl p-4 text-center border-2 border-green-300">
+                        <div class="text-5xl mb-2">🧮</div>
+                        <div class="font-bold text-dark text-sm">عبقري الرياضيات</div>
+                        <div class="text-xs text-gray-600 mt-1">100% في اختبار</div>
+                    </div>
+                    <div
+                        class="badge-card bg-gradient-to-br from-purple-100 to-purple-200 rounded-2xl p-4 text-center border-2 border-purple-300">
+                        <div class="text-5xl mb-2">🔬</div>
+                        <div class="font-bold text-dark text-sm">عالم صغير</div>
+                        <div class="text-xs text-gray-600 mt-1">أكمل 5 تجارب</div>
+                    </div>
+                    <div
+                        class="badge-card bg-gradient-to-br from-red-100 to-red-200 rounded-2xl p-4 text-center border-2 border-red-300">
+                        <div class="text-5xl mb-2">🔥</div>
+                        <div class="font-bold text-dark text-sm">سلسلة الأيام</div>
+                        <div class="text-xs text-gray-600 mt-1">7 أيام متتالية</div>
+                    </div>
+                    <div class="badge-card bg-gray-100 rounded-2xl p-4 text-center border-2 border-gray-300 opacity-50">
+                        <div class="text-5xl mb-2"></div>
+                        <div class="font-bold text-dark text-sm">بطل المستوى</div>
+                        <div class="text-xs text-gray-600 mt-1">أكمل المستوى 3</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PAGE 9: PARENT DASHBOARD ==================== -->
+    <div id="page-parent" class="page min-h-screen pt-20 pb-8 px-4">
+        <div class="container mx-auto max-w-5xl">
+            <button onclick="showPage('dashboard')" class="text-primary hover:underline mb-4 inline-block">
+                <i class="fas fa-arrow-right ml-1"></i> العودة
+            </button>
+
+            <div class="glass-card rounded-3xl shadow-xl p-6 mb-6">
+                <h2 class="text-3xl font-bold text-dark mb-2">
+                    <i class="fas fa-user-tie text-primary ml-2"></i>
+                    لوحة ولي الأمر
+                </h2>
+                <p class="text-gray-600">تابع تقدم ابنك الدراسي</p>
+            </div>
+
+            <!-- Student Progress -->
+            <div class="grid md:grid-cols-2 gap-6 mb-6">
+                <div class="glass-card rounded-2xl shadow-lg p-6">
+                    <h4 class="font-bold text-dark mb-4">التقدم العام</h4>
+                    <div class="relative w-32 h-32 mx-auto mb-4">
+                        <svg class="progress-ring w-32 h-32">
+                            <circle cx="64" cy="64" r="56" stroke="#E5E7EB" stroke-width="12" fill="none" />
+                            <circle cx="64" cy="64" r="56" stroke="#4A90E2" stroke-width="12" fill="none"
+                                stroke-dasharray="351.86" stroke-dashoffset="105.56" stroke-linecap="round" />
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span class="text-3xl font-bold text-primary">70%</span>
+                        </div>
+                    </div>
+                    <div class="text-center text-gray-600">من المنهج المكتمل</div>
+                </div>
+
+                <div class="glass-card rounded-2xl shadow-lg p-6">
+                    <h4 class="font-bold text-dark mb-4">أداء المواد</h4>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-dark">اللغة العربية</span>
+                                <span class="text-sm font-bold text-primary">85%</span>
+                            </div>
+                            <div class="h-2 bg-gray-200 rounded-full">
+                                <div class="h-full bg-primary rounded-full" style="width: 85%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-dark">الرياضيات</span>
+                                <span class="text-sm font-bold text-success">90%</span>
+                            </div>
+                            <div class="h-2 bg-gray-200 rounded-full">
+                                <div class="h-full bg-success rounded-full" style="width: 90%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-dark">العلوم</span>
+                                <span class="text-sm font-bold text-secondary">75%</span>
+                            </div>
+                            <div class="h-2 bg-gray-200 rounded-full">
+                                <div class="h-full bg-secondary rounded-full" style="width: 75%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weakness Alerts -->
+            <div class="glass-card rounded-2xl shadow-lg p-6 mb-6">
+                <h4 class="font-bold text-dark mb-4">
+                    <i class="fas fa-exclamation-triangle text-accent ml-2"></i>
+                    نقاط تحتاج دعم
+                </h4>
+                <div class="space-y-3">
+                    <div class="bg-red-50 border-r-4 border-red-500 p-4 rounded-lg">
+                        <div class="font-bold text-dark">حروف المد بالياء</div>
+                        <div class="text-sm text-gray-600">يحتاج مراجعة وتمارين إضافية</div>
+                    </div>
+                    <div class="bg-orange-50 border-r-4 border-orange-500 p-4 rounded-lg">
+                        <div class="font-bold text-dark">جدول الضرب (7 و 8)</div>
+                        <div class="text-sm text-gray-600">أخطاء متكررة في الاختبارات</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weekly Activity -->
+            <div class="glass-card rounded-2xl shadow-lg p-6">
+                <h4 class="font-bold text-dark mb-4">النشاط الأسبوعي</h4>
+                <div class="grid grid-cols-7 gap-2">
+                    <div class="text-center">
+                        <div class="text-xs text-gray-600 mb-1">سبت</div>
+                        <div
+                            class="h-20 bg-primary rounded-lg flex items-end justify-center pb-2 text-white text-xs font-bold">
+                            45د</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-xs text-gray-600 mb-1">أحد</div>
+                        <div
+                            class="h-20 bg-primary rounded-lg flex items-end justify-center pb-2 text-white text-xs font-bold">
+                            30د</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-xs text-gray-600 mb-1">اثنين</div>
+                        <div class="h-20 bg-gray-200 rounded-lg"></div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-xs text-gray-600 mb-1">ثلاثاء</div>
+                        <div
+                            class="h-20 bg-primary rounded-lg flex items-end justify-center pb-2 text-white text-xs font-bold">
+                            60د</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-xs text-gray-600 mb-1">أربعاء</div>
+                        <div
+                            class="h-20 bg-primary rounded-lg flex items-end justify-center pb-2 text-white text-xs font-bold">
+                            40د</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-xs text-gray-600 mb-1">خميس</div>
+                        <div
+                            class="h-20 bg-primary rounded-lg flex items-end justify-center pb-2 text-white text-xs font-bold">
+                            50د</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-xs text-gray-600 mb-1">جمعة</div>
+                        <div
+                            class="h-20 bg-secondary rounded-lg flex items-end justify-center pb-2 text-white text-xs font-bold">
+                            25د</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PAGE 10: PROFILE ==================== -->
+    <div id="page-profile" class="page min-h-screen pt-20 pb-8 px-4">
+        <div class="container mx-auto max-w-2xl">
+            <button onclick="showPage('dashboard')" class="text-primary hover:underline mb-4 inline-block">
+                <i class="fas fa-arrow-right ml-1"></i> العودة
+            </button>
+
+            <div class="glass-card rounded-3xl shadow-xl p-6">
+                <div class="text-center mb-8">
+                    <div id="profileAvatar"
+                        class="w-24 h-24 bg-gradient-to-br from-secondary to-accent rounded-full flex items-center justify-center text-5xl mx-auto mb-4">
+                        🦁
+                    </div>
+                    <h2 id="profileName" class="text-2xl font-bold text-dark">أحمد محمد</h2>
+                    <p id="profileGrade" class="text-gray-600">الصف الثالث الابتدائي</p>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="bg-blue-50 rounded-xl p-4 flex justify-between items-center">
+                        <span class="text-dark font-medium">النقاط</span>
+                        <span id="profilePoints" class="font-bold text-primary text-xl">150</span>
+                    </div>
+                    <div class="bg-yellow-50 rounded-xl p-4 flex justify-between items-center">
+                        <span class="text-dark font-medium">الشارات</span>
+                        <span id="profileBadges" class="font-bold text-secondary text-xl">5</span>
+                    </div>
+                    <div class="bg-green-50 rounded-xl p-4 flex justify-between items-center">
+                        <span class="text-dark font-medium">الدروس المكتملة</span>
+                        <span class="font-bold text-success text-xl">12</span>
+                    </div>
+                    <div class="bg-purple-50 rounded-xl p-4 flex justify-between items-center">
+                        <span class="text-dark font-medium">المستوى</span>
+                        <span class="font-bold text-purple text-xl">3</span>
+                    </div>
+                </div>
+
+                <button onclick="logout()"
+                    class="w-full bg-red-500 text-white py-3 rounded-xl font-bold mt-6 hover:bg-red-600 transition">
+                    <i class="fas fa-sign-out-alt ml-1"></i> تسجيل الخروج
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="toast hidden">
+        <div class="bg-white rounded-2xl shadow-2xl p-4 flex items-center gap-3 min-w-80">
+            <div id="toastIcon" class="text-3xl">🎉</div>
+            <div>
+                <div id="toastTitle" class="font-bold text-dark">تهانينا!</div>
+                <div id="toastMessage" class="text-sm text-gray-600">لقد حصلت على 10 نقاط</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        // App State
+        let appState = {
+            studentName: 'أحمد',
+            studentGrade: '3',
+            studentAvatar: '🦁',
+            points: 150,
+            badges: 5,
+            currentLevel: 3,
+            currentQuestion: 0,
+            score: 0,
+            answers: []
+        };
+
+        // Quiz Data
+        const quizData = [
+            {
+                question: 'ما هو حرف المد في كلمة "كِتاب"؟',
+                options: ['الألف', 'الواو', 'الياء', 'لا يوجد حرف مد'],
+                correct: 2
+            },
+            {
+                question: 'أي كلمة تحتوي على حرف مد بالواو؟',
+                options: ['كَتاب', 'نُور', 'بِئر', 'قَلَم'],
+                correct: 1
+            },
+            {
+                question: 'ما هو حرف المد في كلمة "سُور"؟',
+                options: ['الألف', 'الواو', 'الياء', 'لا يوجد'],
+                correct: 1
+            }
+        ];
+
+        // Page Navigation
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            // Show target page
+            const targetPage = document.getElementById(`page-${pageId}`);
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+
+            // Show/hide navigation
+            const nav = document.getElementById('mainNav');
+            if (pageId === 'landing' || pageId === 'login') {
+                nav.classList.add('hidden');
+            } else {
+                nav.classList.remove('hidden');
+            }
+
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Login Handler
+        function handleLogin(event) {
+            event.preventDefault();
+            const name = document.getElementById('studentName').value;
+            const grade = document.getElementById('studentGrade').value;
+
+            if (name && grade) {
+                appState.studentName = name;
+                appState.studentGrade = grade;
+
+                // Update UI
+                document.getElementById('dashboardName').textContent = name;
+                document.getElementById('profileName').textContent = name;
+
+                const gradeNames = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
+                document.getElementById('dashboardGrade').textContent = gradeNames[grade];
+                document.getElementById('profileGrade').textContent = `الصف ${gradeNames[grade]} الابتدائي`;
+
+                showToast('🎉', 'مرحباً!', `أهلاً بك ${name} في منصة التعلم`);
+                showPage('dashboard');
+            }
+        }
+
+        // Avatar Selection
+        function selectAvatar(avatar) {
+            appState.studentAvatar = avatar;
+            document.querySelectorAll('.avatar-btn').forEach(btn => {
+                btn.classList.remove('border-primary', 'bg-blue-100');
+            });
+            event.target.classList.add('border-primary', 'bg-blue-100');
+        }
+
+        // Lesson Filter
+        function filterLessons(subject) {
+            document.querySelectorAll('.lesson-filter').forEach(btn => {
+                btn.classList.remove('bg-primary', 'text-white');
+                btn.classList.add('bg-white', 'text-dark');
+            });
+            event.target.classList.remove('bg-white', 'text-dark');
+            event.target.classList.add('bg-primary', 'text-white');
+
+            document.querySelectorAll('.lesson-card').forEach(card => {
+                if (subject === 'all' || card.dataset.subject === subject) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Start Lesson
+        function startLesson(lessonId) {
+            showPage('lesson-player');
+        }
+
+        // Quiz Functions
+        function selectAnswer(element, index) {
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+
+            // Check answer
+            const currentQ = quizData[appState.currentQuestion];
+            if (index === currentQ.correct) {
+                element.classList.add('correct');
+                appState.score++;
+                showFeedback(true, 'إجابة صحيحة! أحسنت 🎉');
+            } else {
+                element.classList.add('wrong');
+                options[currentQ.correct].classList.add('correct');
+                showFeedback(false, 'إجابة خاطئة، لكن لا بأس! 💪');
+            }
+
+            document.getElementById('nextQuestionBtn').classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect, message) {
+            const feedback = document.getElementById('quizFeedback');
+            feedback.classList.remove('hidden');
+            feedback.className = `mt-6 p-4 rounded-xl ${isCorrect ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`;
+            feedback.innerHTML = `<i class="fas fa-${isCorrect ? 'check-circle' : 'times-circle'} ml-2"></i> ${message}`;
+        }
+
+        function nextQuestion() {
+            appState.currentQuestion++;
+
+            if (appState.currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showQuizResults();
+            }
+        }
+
+        function loadQuestion() {
+            const q = quizData[appState.currentQuestion];
+            document.getElementById('questionText').textContent = q.question;
+            document.getElementById('quizProgress').textContent = `${appState.currentQuestion + 1} من ${quizData.length}`;
+            document.getElementById('quizProgressBar').style.width = `${((appState.currentQuestion + 1) / quizData.length) * 100}%`;
+
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach((opt, idx) => {
+                opt.classList.remove('selected', 'correct', 'wrong');
+                opt.querySelector('span').textContent = q.options[idx];
+            });
+
+            document.getElementById('quizFeedback').classList.add('hidden');
+            document.getElementById('nextQuestionBtn').classList.add('hidden');
+        }
+
+        function showQuizResults() {
+            document.getElementById('quizContent').classList.add('hidden');
+            document.getElementById('quizResults').classList.remove('hidden');
+            document.getElementById('finalScore').textContent = `${appState.score}/${quizData.length}`;
+            document.getElementById('correctAnswers').textContent = appState.score;
+            document.getElementById('wrongAnswers').textContent = quizData.length - appState.score;
+
+            // Add points
+            appState.points += appState.score * 10;
+            updatePointsDisplay();
+
+            // Show confetti
+            createConfetti();
+        }
+
+        // Remedial
+        function startRemedial(topic) {
+            document.getElementById('remedialContent').classList.remove('hidden');
+        }
+
+        // Subject Handler
+        function openSubject(subject) {
+            showPage('lessons');
+        }
+
+        // Level Details
+        function showLevelDetails(level) {
+            if (level <= appState.currentLevel) {
+                showPage('lessons');
+            } else {
+                showToast('🔒', 'مستوى مقفل', 'أكمل المستوى الحالي لفتح هذا المستوى');
+            }
+        }
+
+        // Update Points Display
+        function updatePointsDisplay() {
+            document.getElementById('navPoints').textContent = appState.points;
+            document.getElementById('totalPoints').textContent = appState.points;
+            document.getElementById('statPoints').textContent = appState.points;
+            document.getElementById('profilePoints').textContent = appState.points;
+        }
+
+        // Toast Notification
+        function showToast(icon, title, message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastIcon').textContent = icon;
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('hidden');
+
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Confetti Effect
+        function createConfetti() {
+            const colors = ['#4A90E2', '#F5A623', '#7ED321', '#E74C3C', '#9B59B6'];
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                document.body.appendChild(confetti);
+
+                setTimeout(() => confetti.remove(), 3000);
+            }
+        }
+
+        // Audio Toggle
+        function toggleAudio() {
+            showToast('🔊', 'تشغيل الصوت', 'جاري قراءة النص...');
+        }
+
+        // Download Summary
+        function downloadSummary() {
+            showToast('📥', 'تحميل الملخص', 'جاري تحضير ملف PDF...');
+        }
+
+        // Logout
+        function logout() {
+            if (confirm('هل تريد تسجيل الخروج؟')) {
+                showPage('landing');
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updatePointsDisplay();
+        });
+    </script>
+</body>
+
+</html>
